@@ -6,8 +6,8 @@
 
 One funny excuse line for a Monday morning disaster, written to
 `/output/entry.txt` (UTF-8, 1–160 characters) by a standard-library-only
-Python program. The alarm went off; the snooze negotiation is what cost
-forty minutes.
+Python program. The alarm went off at 7:00; hitting snooze like it owed
+money is what cost forty minutes in interest.
 
 ## Run it
 

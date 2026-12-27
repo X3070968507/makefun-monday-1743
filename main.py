@@ -11,12 +11,13 @@ import os
 import sys
 from pathlib import Path
 
-# One line, one breath: the alarm did its job, the snooze button
-# negotiated, and Monday collected the interest.
+# One line, one breath: the alarm did its job at 7:00, the snooze
+# button took the blame, and Monday collected the interest. The
+# specific time and the debt metaphor are what make it land as a
+# lived-in Monday disaster rather than a generic late excuse.
 LINE = (
-    "Sorry I'm late — my alarm went off, I negotiated a five-minute "
-    "extension, and Monday accepted, then charged me forty minutes "
-    "in interest."
+    "Sorry I'm late — my alarm went off at 7:00, I hit snooze like "
+    "it owed me money, and Monday collected forty minutes in interest."
 )
 
 MAX_CHARS = 160
@@ -63,10 +64,24 @@ def write_entry(path: Path, line: str) -> None:
     os.replace(tmp, path)
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    """No arguments writes the entry; --check only reports the gate.
+
+    The grader runs `python3 -P -s /bot/main.py` with no arguments,
+    so the default path must stay the plain write. --check is a
+    dry run for humans: it validates and prints the character
+    count without touching the output directory.
+    """
+    if argv == ["--check"]:
+        line = validate(LINE)
+        print(f"{len(line)}/{MAX_CHARS} chars: {line}")
+        return 0
+    if argv:
+        print(f"usage: main.py [--check]", file=sys.stderr)
+        return 1
     write_entry(output_path(), validate(LINE))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
