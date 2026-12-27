@@ -9,6 +9,7 @@ also lets the entry be tested locally without touching /output.
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 # One line, one breath: the alarm did its job at 7:00, the snooze
@@ -59,9 +60,20 @@ def write_entry(path: Path, line: str) -> None:
     the same directory means entry.txt is never seen half-written.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(line + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=path.name + ".", suffix=".tmp"
+    )
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+        # mkstemp creates the file 0600; the grader reads entry.txt
+        # as another user, so widen it before the atomic rename.
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def main(argv: list[str]) -> int:
